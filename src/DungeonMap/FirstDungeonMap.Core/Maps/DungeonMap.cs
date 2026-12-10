@@ -6,43 +6,90 @@ public static class DungeonMap
     {
         char[,] map = new char[height, width];
 
-        // TODO: zbuduj podłogę i ściany na krawędziach.
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (x == 0 || y == 0 ||
+                    x == width - 1 || y == height - 1)
+                {
+                    map[y, x] = '#';
+                }
+                else
+                {
+                    map[y, x] = '.';
+                }
+            }
+        }
+
         return map;
     }
 
     public static char[,] CreateSample()
     {
         char[,] map = Create(12, 7);
+
         map[1, 10] = '>';
         map[3, 4] = '#';
         map[3, 5] = '#';
         map[4, 8] = '$';
+
         return map;
     }
 
     public static bool IsInside(char[,] map, int x, int y)
     {
-        // TODO: sprawdź cztery granice przed odczytem map[y, x].
-        return false;
+        return x >= 0 && x < map.GetLength(1) &&
+               y >= 0 && y < map.GetLength(0);
     }
 
     public static bool IsWalkable(char[,] map, int x, int y)
     {
-        // TODO: pole jest dostępne, gdy leży na mapie i nie jest ścianą.
-        return false;
+        if (!IsInside(map, x, y))
+        {
+            return false;
+        }
+
+        return map[y, x] != '#';
     }
 
     public static int CountSymbol(char[,] map, char symbol)
     {
-        // TODO: policz wystąpienia symbolu na całej mapie.
-        return 0;
+        int count = 0;
+
+        for (int y = 0; y < map.GetLength(0); y++)
+        {
+            for (int x = 0; x < map.GetLength(1); x++)
+            {
+                if (map[y, x] == symbol)
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
     }
 
-    public static bool TryFindSymbol(char[,] map, char symbol, out int foundX, out int foundY)
+    public static bool TryFindSymbol(
+        char[,] map, char symbol, out int foundX, out int foundY)
     {
-        // TODO: zwróć współrzędne pierwszego wystąpienia.
+        for (int y = 0; y < map.GetLength(0); y++)
+        {
+            for (int x = 0; x < map.GetLength(1); x++)
+            {
+                if (map[y, x] == symbol)
+                {
+                    foundX = x;
+                    foundY = y;
+                    return true;
+                }
+            }
+        }
+
         foundX = -1;
         foundY = -1;
+
         return false;
     }
 }
