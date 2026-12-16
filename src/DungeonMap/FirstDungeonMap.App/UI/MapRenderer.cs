@@ -1,12 +1,25 @@
+using FirstDungeonMap.Core.Game;
+using FirstDungeonMap.Core.Maps;
+
 namespace FirstDungeonMap.App.UI;
 
 public static class MapRenderer
 {
-    public static void Print(char[,] map, int playerX = -1, int playerY = -1)
+    public static void Print(DungeonGame game)
     {
-        for (int y = 0; y < map.GetLength(0); y++)
+        Print(game.Map, game.Player.X, game.Player.Y);
+
+        System.Console.WriteLine();
+        System.Console.WriteLine($"Ruchy: {game.Player.MovesCount}");
+        System.Console.WriteLine($"Zebrane skarby: {game.Player.CollectedTreasures}");
+        System.Console.WriteLine($"Pozostale skarby: {game.RemainingTreasures}");
+    }
+
+    public static void Print(DungeonMap map, int playerX = -1, int playerY = -1)
+    {
+        for (var y = 0; y < map.Height; y++)
         {
-            for (int x = 0; x < map.GetLength(1); x++)
+            for (var x = 0; x < map.Width; x++)
             {
                 if (x == playerX && y == playerY)
                 {
@@ -14,16 +27,16 @@ public static class MapRenderer
                 }
                 else
                 {
-                    System.Console.Write($"{map[y, x]} ");
+                    System.Console.Write($"{map.GetField(x, y)} ");
                 }
             }
 
-            Console.WriteLine();
+            System.Console.WriteLine();
         }
     }
 
     public static void PrintLegend()
     {
-        Console.WriteLine("Legenda: # ściana | . podłoga | @ gracz | > wyjście | $ skarb");
+        System.Console.WriteLine("Legenda: # sciana | . podloga | @ gracz | > wyjscie | $ skarb");
     }
 }

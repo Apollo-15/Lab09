@@ -1,67 +1,74 @@
 namespace FirstDungeonMap.Core.Maps;
 
-public static class DungeonMap
+public class DungeonMap
 {
-    public static char[,] Create(int width, int height)
-    {
-        char[,] map = new char[height, width];
+    private readonly char[,] fields;
 
-        for (int y = 0; y < height; y++)
+    public int Width => fields.GetLength(1);
+    public int Height => fields.GetLength(0);
+
+    public DungeonMap(int width, int height)
+    {
+        width = Math.Max(width, 3);
+        height = Math.Max(height, 3);
+
+        fields = new char[height, width];
+
+        for (var y = 0; y < Height; y++)
         {
-            for (int x = 0; x < width; x++)
+            for (var x = 0; x < Width; x++)
             {
-                if (x == 0 || y == 0 ||
-                    x == width - 1 || y == height - 1)
-                {
-                    map[y, x] = '#';
-                }
-                else
-                {
-                    map[y, x] = '.';
-                }
+                fields[y, x] = IsEdge(x, y) ? '#' : '.';
             }
         }
+    }
+
+    private bool IsEdge(int x, int y)
+    {
+        return x == 0 || y == 0 || x == Width - 1 || y == Height - 1;
+    }
+
+    public static DungeonMap Create(int width, int height)
+    {
+        return new DungeonMap(width, height);
+    }
+
+    public static DungeonMap CreateSample()
+    {
+        var map = new DungeonMap(12, 7);
+
+        map.SetField(10, 1, '>');
+        map.SetField(4, 3, '#');
+        map.SetField(5, 3, '#');
+        map.SetField(8, 4, '$');
 
         return map;
     }
 
-    public static char[,] CreateSample()
+    public bool IsInside(int x, int y)
     {
-        char[,] map = Create(12, 7);
-
-        map[1, 10] = '>';
-        map[3, 4] = '#';
-        map[3, 5] = '#';
-        map[4, 8] = '$';
-
-        return map;
+        return x >= 0 && x < Width && y >= 0 && y < Height;
     }
 
-    public static bool IsInside(char[,] map, int x, int y)
+    public bool IsWalkable(int x, int y)
     {
-        return x >= 0 && x < map.GetLength(1) &&
-               y >= 0 && y < map.GetLength(0);
-    }
-
-    public static bool IsWalkable(char[,] map, int x, int y)
-    {
-        if (!IsInside(map, x, y))
+        if (!IsInside(x, y))
         {
             return false;
         }
 
-        return map[y, x] != '#';
+        return GetField(x, y) != '#';
     }
 
-    public static int CountSymbol(char[,] map, char symbol)
+    public int Count(char symbol)
     {
-        int count = 0;
+        var count = 0;
 
-        for (int y = 0; y < map.GetLength(0); y++)
+        for (var y = 0; y < Height; y++)
         {
-            for (int x = 0; x < map.GetLength(1); x++)
+            for (var x = 0; x < Width; x++)
             {
-                if (map[y, x] == symbol)
+                if (fields[y, x] == symbol)
                 {
                     count++;
                 }
@@ -71,14 +78,13 @@ public static class DungeonMap
         return count;
     }
 
-    public static bool TryFindSymbol(
-        char[,] map, char symbol, out int foundX, out int foundY)
+    public bool TryFind(char symbol, out int foundX, out int foundY)
     {
-        for (int y = 0; y < map.GetLength(0); y++)
+        for (var y = 0; y < Height; y++)
         {
-            for (int x = 0; x < map.GetLength(1); x++)
+            for (var x = 0; x < Width; x++)
             {
-                if (map[y, x] == symbol)
+                if (fields[y, x] == symbol)
                 {
                     foundX = x;
                     foundY = y;
@@ -91,5 +97,23 @@ public static class DungeonMap
         foundY = -1;
 
         return false;
+    }
+
+    public char GetField(int x, int y)
+    {
+        if (!IsInside(x, y))
+        {
+            return '#';
+        }
+
+        return fields[y, x];
+    }
+
+    public void SetField(int x, int y, char value)
+    {
+        if (IsInside(x, y))
+        {
+            fields[y, x] = value;
+        }
     }
 }
